@@ -1,3 +1,5 @@
+[![Testy](https://github.com/Vyroxes/workforce-management-system/actions/workflows/tests.yml/badge.svg)](https://github.com/Vyroxes/workforce-management-system/actions/workflows/tests.yml)
+
 🇬🇧 [English version](README.md)
 
 # Workforce Management System
