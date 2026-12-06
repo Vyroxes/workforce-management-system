@@ -9,8 +9,6 @@ jobs:
   pytest:
     runs-on: windows-latest
     timeout-minutes: 10
-    env:
-      QT_QPA_PLATFORM: offscreen
     steps:
       - uses: actions/checkout@v6
         with:

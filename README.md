@@ -40,8 +40,8 @@ Access checks are enforced in application logic. Passwords are stored as hashes.
 | Technology | Purpose |
 | --- | --- |
 | Python | Application code |
-| PySide6 | Desktop interface |
-| QtCharts (included in PySide6) | Dashboard charts |
+| pywebview + WebView2 | Desktop window |
+| HTML, CSS, JavaScript | Interface and dashboard charts |
 | SQLAlchemy | ORM and database access |
 | SQLite | Local relational database |
 
@@ -77,21 +77,10 @@ workforce-management-system/
 │   │   ├── absence.py
 │   │   └── audit_log.py
 │   ├── logic/                # Authentication and business rules
-│   ├── ui/
-│   │   ├── __init__.py
-│   │   ├── common.py
-│   │   ├── login_window.py
-│   │   ├── main_window.py
-│   │   ├── pages/            # Dashboards and module pages
-│   │   ├── dialogs/          # Add and edit forms
-│   │   └── widgets/          # Shared interface elements
+│   ├── frontend/             # HTML, CSS, JavaScript
+│   ├── web_api.py             # pywebview bridge
 │   ├── security/             # Password hashing and verification
-│   ├── utils/                # Validation and date/time helpers
-│   └── resources/
-│       ├── icons/
-│       │   └── icon.ico
-│       └── styles/
-│           └── main.qss
+│   └── utils/                # Validation and date/time helpers
 ├── data/
 │   └── .gitkeep
 └── tests/
@@ -100,7 +89,7 @@ workforce-management-system/
     ├── test_work_time.py
     ├── test_schedules.py
     ├── test_tasks.py
-    └── test_ui.py
+    └── test_web_api.py
 ```
 
 The data flow is **UI → business logic → SQLAlchemy models → SQLite**. Interface code calls functions in `app/logic/` to perform operations and validate business rules.
@@ -139,6 +128,8 @@ pip install -r requirements.txt
 
 ### Run from source
 
+Requires Windows with Microsoft Edge WebView2 Runtime.
+
 ```bash
 python main.py
 ```
@@ -154,7 +145,7 @@ The first launch creates the administrator account with database ID **1**, login
 
 Employee accounts require a password change at first login and after every administrator password reset. Logout is in the upper right corner. Closing the window or logging out does not stop active work or task timers; sessions survive application restarts.
 
-The visible page refreshes automatically every second, except while a modal dialog or popup is open. Employees can view their personal details in **Moje konto**. Archived positions and departments are excluded from assignment selectors; adding an archived name restores the existing entry and its history.
+The visible page refreshes automatically every five seconds when the view is idle, except while a modal dialog or popup is open. Employees can view their personal details in **Moje konto**. Archived positions and departments are excluded from assignment selectors; adding an archived name restores the existing entry and its history.
 
 ### Using the interface
 
@@ -191,7 +182,7 @@ Example build command:
 
 ```bash
 python -m pip install pyinstaller
-python -m PyInstaller --windowed --icon="app/resources/icons/icon.ico" --name "Workforce Management System" --add-data "app/resources;app/resources" main.py
+python -m PyInstaller --windowed --icon="app/frontend/icon.ico" --name "Workforce Management System" --add-data "app/frontend;app/frontend" main.py
 ```
 
 ---
@@ -205,7 +196,7 @@ python -m pip install pytest
 python -m pytest -q
 ```
 
-Tests use temporary databases, including concurrency checks and offscreen PySide6 interface checks. They do not modify the application's working database.
+Tests use temporary databases, including concurrency and desktop bridge checks. They do not modify the application's working database.
 
 ---
 

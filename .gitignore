@@ -26,3 +26,4 @@ Thumbs.db
 *.txt
 !requirements.txt
 remembered-session.bin
+webview/

@@ -40,8 +40,8 @@ Uprawnienia są sprawdzane w logice aplikacji. Hasła są przechowywane jako has
 | Technologia | Zastosowanie |
 | --- | --- |
 | Python | Kod aplikacji |
-| PySide6 | Interfejs desktopowy |
-| QtCharts (w pakiecie PySide6) | Wykresy na dashboardzie |
+| pywebview + WebView2 | Okno aplikacji desktopowej |
+| HTML, CSS, JavaScript | Interfejs i wykresy |
 | SQLAlchemy | ORM i dostęp do bazy danych |
 | SQLite | Lokalna relacyjna baza danych |
 
@@ -77,21 +77,10 @@ workforce-management-system/
 │   │   ├── absence.py
 │   │   └── audit_log.py
 │   ├── logic/                # Uwierzytelnianie i reguły biznesowe
-│   ├── ui/
-│   │   ├── __init__.py
-│   │   ├── common.py
-│   │   ├── login_window.py
-│   │   ├── main_window.py
-│   │   ├── pages/            # Panele i strony modułów
-│   │   ├── dialogs/          # Formularze dodawania i edycji
-│   │   └── widgets/          # Współdzielone elementy interfejsu
+│   ├── frontend/             # HTML, CSS, JavaScript
+│   ├── web_api.py             # pywebview bridge
 │   ├── security/             # Hashowanie i weryfikacja haseł
-│   ├── utils/                # Walidacja oraz obsługa dat i czasu
-│   └── resources/
-│       ├── icons/
-│       │   └── icon.ico
-│       └── styles/
-│           └── main.qss
+│   └── utils/                # Walidacja oraz obsługa dat i czasu
 ├── data/
 │   └── .gitkeep
 └── tests/
@@ -100,7 +89,7 @@ workforce-management-system/
     ├── test_work_time.py
     ├── test_schedules.py
     ├── test_tasks.py
-    └── test_ui.py
+    └── test_web_api.py
 ```
 
 Przepływ danych to **interfejs → logika biznesowa → modele SQLAlchemy → SQLite**. Kod interfejsu wywołuje funkcje z `app/logic/`, które wykonują operacje i sprawdzają reguły biznesowe.
@@ -154,6 +143,8 @@ pip install -r requirements.txt
 
 ### Uruchomienie ze źródeł
 
+Wymagany jest Windows z środowiskiem Microsoft Edge WebView2 Runtime.
+
 ```bash
 python main.py
 ```
@@ -169,7 +160,7 @@ Pierwsze uruchomienie tworzy konto administratora o ID **1** w bazie, loginie **
 
 Pracownicy muszą zmienić hasło przy pierwszym logowaniu i po każdym resecie przez administratora. Przycisk wylogowania znajduje się w prawym górnym rogu. Zamknięcie okna lub wylogowanie nie zatrzymuje czasu pracy ani zadania; sesje zachowują się po ponownym uruchomieniu aplikacji.
 
-Widoczna strona odświeża się automatycznie co sekundę, a odświeżanie wstrzymuje się, gdy otwarte jest okno modalne lub rozwijana lista. Pracownik widzi swoje dane w **Moim koncie**. Zarchiwizowane stanowiska i działy nie występują w polach przypisywania; dodanie archiwalnej nazwy przywraca istniejący wpis wraz z historią.
+Widoczna strona odświeża się automatycznie co pięć sekund, gdy widok nie jest używany, a odświeżanie wstrzymuje się, gdy otwarte jest okno modalne lub rozwijana lista. Pracownik widzi swoje dane w **Moim koncie**. Zarchiwizowane stanowiska i działy nie występują w polach przypisywania; dodanie archiwalnej nazwy przywraca istniejący wpis wraz z historią.
 
 ### Obsługa interfejsu
 
@@ -206,7 +197,7 @@ Przykładowe polecenia budowania, uruchamiane w katalogu głównym projektu:
 
 ```bash
 python -m pip install pyinstaller
-python -m PyInstaller --windowed --icon="app/resources/icons/icon.ico" --name "Workforce Management System" --add-data "app/resources;app/resources" main.py
+python -m PyInstaller --windowed --icon="app/frontend/icon.ico" --name "Workforce Management System" --add-data "app/frontend;app/frontend" main.py
 ```
 
 ---
@@ -220,7 +211,7 @@ python -m pip install pytest
 python -m pytest -q
 ```
 
-Testy używają tymczasowych baz, obejmują współbieżność oraz interfejs PySide6 uruchamiany bez widocznych okien. Nie zmieniają roboczej bazy aplikacji.
+Testy używają tymczasowych baz, obejmują współbieżność oraz komunikację interfejsu z Pythonem. Nie zmieniają roboczej bazy aplikacji.
 
 ---
 
